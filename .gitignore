@@ -1,0 +1,8 @@
+node_modules/
+dist/
+install.log
+*.local
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
