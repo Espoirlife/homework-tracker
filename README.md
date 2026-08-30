@@ -149,7 +149,7 @@ npm run test:http  # 启动器 HTTP 服务与 WebDAV 转发的自测（17 项断
 
 ## 许可
 
-[GPL-3.0](LICENSE) © 2026 x0304
+[GPL-3.0](LICENSE) © 2026 Espoirlife
 
 这意味着你可以自由使用、修改、分发本项目，但基于本项目修改后再分发时，衍生作品必须同样以 GPL-3.0 开源。
 
