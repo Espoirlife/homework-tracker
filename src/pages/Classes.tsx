@@ -201,48 +201,50 @@ export default function Classes() {
         {classes.length === 0 ? (
           <div className="empty">还没有班级，点击「新建班级」开始。</div>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>班级</th>
-                <th>备注</th>
-                <th style={{ width: 200 }}>编号规则</th>
-                <th style={{ width: 160 }}>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {classes.map((c) => (
-                <tr key={c.id}>
-                  <td>
-                    {c.name}
-                    {currentClass?.id === c.id && (
-                      <span className="tag done" style={{ marginLeft: 6 }}>
-                        当前
-                      </span>
-                    )}
-                  </td>
-                  <td className="muted">{c.note || '—'}</td>
-                  <td className="small muted">
-                    {`${c.numbering.prefix || '无前缀'} · ${c.numbering.digits} 位 · ${
-                      c.numbering.recycle ? '编号回收' : '编号不回收'
-                    }`}
-                  </td>
-                  <td>
-                    <button type="button" className="btn small" onClick={() => openClassForm(c)}>
-                      编辑
-                    </button>{' '}
-                    <button
-                      type="button"
-                      className="btn small danger"
-                      onClick={() => void askDeleteClass(c)}
-                    >
-                      删除
-                    </button>
-                  </td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>班级</th>
+                  <th>备注</th>
+                  <th style={{ width: 200 }}>编号规则</th>
+                  <th style={{ width: 160 }}>操作</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {classes.map((c) => (
+                  <tr key={c.id}>
+                    <td>
+                      {c.name}
+                      {currentClass?.id === c.id && (
+                        <span className="tag done" style={{ marginLeft: 6 }}>
+                          当前
+                        </span>
+                      )}
+                    </td>
+                    <td className="muted">{c.note || '—'}</td>
+                    <td className="small muted">
+                      {`${c.numbering.prefix || '无前缀'} · ${c.numbering.digits} 位 · ${
+                        c.numbering.recycle ? '编号回收' : '编号不回收'
+                      }`}
+                    </td>
+                    <td>
+                      <button type="button" className="btn small" onClick={() => openClassForm(c)}>
+                        编辑
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="btn small danger"
+                        onClick={() => void askDeleteClass(c)}
+                      >
+                        删除
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 

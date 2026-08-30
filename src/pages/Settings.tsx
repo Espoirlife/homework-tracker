@@ -447,35 +447,37 @@ export default function SettingsPage() {
           </div>
         )}
         {remotes !== null && remotes.length > 0 && (
-          <table style={{ marginTop: 12 }}>
-            <thead>
-              <tr>
-                <th>文件名</th>
-                <th>修改时间</th>
-                <th>大小</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {remotes.map((item) => (
-                <tr key={item.name}>
-                  <td>{item.name}</td>
-                  <td>{item.modifiedAt ? localTime(item.modifiedAt) : '—'}</td>
-                  <td>{sizeText(item.size)}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn"
-                      disabled={busy !== ''}
-                      onClick={() => void doDavPick(item)}
-                    >
-                      下载并恢复
-                    </button>
-                  </td>
+          <div className="table-wrap" style={{ marginTop: 12 }}>
+            <table>
+              <thead>
+                <tr>
+                  <th>文件名</th>
+                  <th>修改时间</th>
+                  <th>大小</th>
+                  <th>操作</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {remotes.map((item) => (
+                  <tr key={item.name}>
+                    <td>{item.name}</td>
+                    <td>{item.modifiedAt ? localTime(item.modifiedAt) : '—'}</td>
+                    <td>{sizeText(item.size)}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn"
+                        disabled={busy !== ''}
+                        onClick={() => void doDavPick(item)}
+                      >
+                        下载并恢复
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
