@@ -36,6 +36,8 @@ export default function AssignmentEntry({ assignmentId, onBack }: Props) {
   const [keyword, setKeyword] = useState('')
   const [scanOpen, setScanOpen] = useState(false)
   const [scanCompletion, setScanCompletion] = useState<CompletionStatus>('done')
+  const [scanCorrection, setScanCorrection] = useState<'keep' | CorrectionStatus>('keep')
+  const [scanGrade, setScanGrade] = useState<'keep' | '' | Grade>('keep')
   const [scanLog, setScanLog] = useState<string[]>([])
   const [highlight, setHighlight] = useState<string | null>(null)
   const [batch, setBatch] = useState<{
@@ -175,19 +177,26 @@ export default function AssignmentEntry({ assignmentId, onBack }: Props) {
         )
         return
       }
-      patchRecord(student.id, { completion: scanCompletion })
+      const patch: Partial<HomeworkRecord> = { completion: scanCompletion }
+      const marks = [COMPLETION_LABEL[scanCompletion]]
+      if (scanCorrection !== 'keep') {
+        patch.correction = scanCorrection
+        marks.push(CORRECTION_LABEL[scanCorrection])
+      }
+      if (scanGrade !== 'keep') {
+        patch.grade = scanGrade === '' ? null : scanGrade
+        marks.push(scanGrade === '' ? '未评' : scanGrade)
+      }
+      patchRecord(student.id, patch)
       setHighlight(student.id)
       setScanLog((prev) =>
-        [
-          `${stamp} ${student.code} ${student.name} → ${COMPLETION_LABEL[scanCompletion]}`,
-          ...prev,
-        ].slice(0, 30),
+        [`${stamp} ${student.code} ${student.name} → ${marks.join(' / ')}`, ...prev].slice(0, 30),
       )
       window.setTimeout(() => {
         setHighlight((cur) => (cur === student.id ? null : cur))
       }, 2000)
     },
-    [patchRecord, roster, scanCompletion],
+    [patchRecord, roster, scanCompletion, scanCorrection, scanGrade],
   )
 
   const filtered = useMemo(() => {
@@ -308,7 +317,7 @@ export default function AssignmentEntry({ assignmentId, onBack }: Props) {
                 </button>
               </div>
               {scanOpen && (
-                <div style={{ marginTop: 12 }}>
+                <div className="scan-panel">
                   <div className="row">
                     <label className="field" style={{ minWidth: 160 }}>
                       <span>扫到即标记为</span>
@@ -323,10 +332,41 @@ export default function AssignmentEntry({ assignmentId, onBack }: Props) {
                         ))}
                       </select>
                     </label>
+                    <label className="field" style={{ minWidth: 140 }}>
+                      <span>同时设订正情况</span>
+                      <select
+                        value={scanCorrection}
+                        onChange={(e) =>
+                          setScanCorrection(e.target.value as 'keep' | CorrectionStatus)
+                        }
+                      >
+                        <option value="keep">保持原样</option>
+                        {CORRECTION_ORDER.map((key) => (
+                          <option key={key} value={key}>
+                            {CORRECTION_LABEL[key]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="field" style={{ minWidth: 120 }}>
+                      <span>同时设评级</span>
+                      <select
+                        value={scanGrade}
+                        onChange={(e) => setScanGrade(e.target.value as 'keep' | '' | Grade)}
+                      >
+                        <option value="keep">保持原样</option>
+                        <option value="">未评</option>
+                        {GRADE_ORDER.map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   </div>
                   <ScanMode
                     onScan={handleScan}
-                    hint="把学生二维码对准摄像头，识别成功后对应行会高亮并自动保存。同一张码 1.5 秒内不会重复计入。"
+                    hint="把学生二维码对准摄像头，识别成功后对应行会高亮并自动保存。同一张码 1.5 秒内不会重复计入。选「保持原样」的项不会被扫码改动。"
                   />
                   {scanLog.length > 0 && (
                     <div className="scan-log">

@@ -11,12 +11,15 @@ import type {
 const DB_NAME = 'homework-tracker'
 const DB_VERSION = 1
 
+const DEFAULTS_REV = 2
+
 export const DEFAULT_SETTINGS: Settings = {
   id: 'app',
   currentClassId: null,
   onboarded: false,
-  defaultCompletion: 'done',
-  defaultCorrection: 'none',
+  defaultCompletion: 'undone',
+  defaultCorrection: 'pending',
+  defaultsRev: DEFAULTS_REV,
   qr: {
     size: 220,
     margin: 2,
@@ -101,12 +104,19 @@ export async function loadSettings(): Promise<Settings> {
     await db.put('settings', DEFAULT_SETTINGS)
     return { ...DEFAULT_SETTINGS }
   }
-  return {
+  const merged: Settings = {
     ...DEFAULT_SETTINGS,
     ...found,
     qr: { ...DEFAULT_SETTINGS.qr, ...found.qr },
     webdav: { ...DEFAULT_SETTINGS.webdav, ...found.webdav },
   }
+  if (found.defaultsRev !== DEFAULTS_REV) {
+    merged.defaultCompletion = DEFAULT_SETTINGS.defaultCompletion
+    merged.defaultCorrection = DEFAULT_SETTINGS.defaultCorrection
+    merged.defaultsRev = DEFAULTS_REV
+    await db.put('settings', merged)
+  }
+  return merged
 }
 
 export async function saveSettings(next: Settings): Promise<void> {

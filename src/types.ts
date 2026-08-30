@@ -78,6 +78,7 @@ export interface Settings {
   onboarded: boolean
   defaultCompletion: CompletionStatus
   defaultCorrection: CorrectionStatus
+  defaultsRev: number
   qr: QrOptions
   webdav: WebdavConfig
 }
