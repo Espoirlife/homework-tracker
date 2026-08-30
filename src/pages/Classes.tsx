@@ -32,7 +32,8 @@ export default function Classes() {
   const [newName, setNewName] = useState('')
   const [newNote, setNewNote] = useState('')
   const [editingStudent, setEditingStudent] = useState<Student | null>(null)
-  const [studentDraft, setStudentDraft] = useState({ name: '', note: '' })
+  const [studentDraft, setStudentDraft] = useState({ name: '', note: '', seq: '1' })
+  const [studentError, setStudentError] = useState('')
   const [pending, setPending] = useState<DeleteTarget | null>(null)
 
   const filtered = useMemo(() => {
@@ -104,16 +105,39 @@ export default function Classes() {
     setNewNote('')
   }
 
+  const openStudentForm = (student: Student) => {
+    setEditingStudent(student)
+    setStudentDraft({ name: student.name, note: student.note, seq: String(student.seq) })
+    setStudentError('')
+  }
+
   const saveStudent = async () => {
-    if (!editingStudent) return
+    if (!editingStudent || !currentClass) return
+    const seq = Number(studentDraft.seq)
+    if (!Number.isInteger(seq) || seq < 1) {
+      setStudentError('序号必须是大于 0 的整数。')
+      return
+    }
+    const taken = students.find((s) => s.id !== editingStudent.id && s.seq === seq)
+    if (taken) {
+      setStudentError(`序号 ${seq} 已被「${taken.code} ${taken.name}」占用，请换一个。`)
+      return
+    }
     await putStudents([
       {
         ...editingStudent,
+        seq,
+        code: formatCode(currentClass.numbering, seq),
         name: studentDraft.name.trim() || editingStudent.name,
         note: studentDraft.note.trim(),
         updatedAt: Date.now(),
       },
     ])
+    if (seq >= currentClass.numbering.nextSeq) {
+      await updateClass(currentClass.id, {
+        numbering: { ...currentClass.numbering, nextSeq: seq + 1 },
+      })
+    }
     await reloadStudents()
     setEditingStudent(null)
   }
@@ -271,6 +295,7 @@ export default function Classes() {
             <table>
               <thead>
                 <tr>
+                  <th style={{ width: 80 }}>序号</th>
                   <th style={{ width: 150 }}>编号</th>
                   <th>姓名</th>
                   <th>备注</th>
@@ -280,6 +305,7 @@ export default function Classes() {
               <tbody>
                 {filtered.map((s) => (
                   <tr key={s.id}>
+                    <td className="muted">{s.seq}</td>
                     <td>{s.code}</td>
                     <td>{s.name}</td>
                     <td className="muted">{s.note || '—'}</td>
@@ -287,10 +313,7 @@ export default function Classes() {
                       <button
                         type="button"
                         className="btn small"
-                        onClick={() => {
-                          setEditingStudent(s)
-                          setStudentDraft({ name: s.name, note: s.note })
-                        }}
+                        onClick={() => openStudentForm(s)}
                       >
                         编辑
                       </button>{' '}
@@ -306,7 +329,7 @@ export default function Classes() {
                 ))}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="empty">
+                    <td colSpan={5} className="empty">
                       {students.length === 0 ? '暂无学生，可导入名单或手动添加' : '没有匹配的学生'}
                     </td>
                   </tr>
@@ -429,6 +452,28 @@ export default function Classes() {
                 />
               </label>
             </div>
+            <div className="row" style={{ marginTop: 10 }}>
+              <label className="field" style={{ minWidth: 120 }}>
+                <span>序号</span>
+                <input
+                  type="number"
+                  min={1}
+                  value={studentDraft.seq}
+                  onChange={(e) => {
+                    setStudentDraft({ ...studentDraft, seq: e.target.value })
+                    setStudentError('')
+                  }}
+                />
+              </label>
+              <span className="small muted">
+                改序号后编号将变为{' '}
+                {currentClass && Number(studentDraft.seq) >= 1
+                  ? formatCode(currentClass.numbering, Number(studentDraft.seq))
+                  : '—'}
+                ，该学生的二维码需要重新打印。
+              </span>
+            </div>
+            {studentError && <div className="warn-box small">{studentError}</div>}
             <div className="modal-actions">
               <button type="button" className="btn" onClick={() => setEditingStudent(null)}>
                 取消

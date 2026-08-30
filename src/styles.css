@@ -498,10 +498,29 @@ tbody tr:hover {
   overflow: auto;
 }
 
+.scan-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scan-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .scan-box video {
   width: 100%;
   border-radius: 8px;
   background: #000;
+}
+
+.scan-box .warn-box {
+  margin: 0;
 }
 
 .scan-log {

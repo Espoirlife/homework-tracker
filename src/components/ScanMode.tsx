@@ -70,7 +70,7 @@ export default function ScanMode({ onScan, hint }: Props) {
 
   return (
     <div className="scan-box">
-      <div className="row" style={{ marginBottom: 8 }}>
+      <div className="row">
         {running ? (
           <button type="button" className="btn small danger" onClick={stop}>
             停止扫码
@@ -97,11 +97,7 @@ export default function ScanMode({ onScan, hint }: Props) {
         )}
       </div>
       <video ref={videoRef} muted playsInline />
-      {hint && (
-        <div className="small muted" style={{ marginTop: 6 }}>
-          {hint}
-        </div>
-      )}
+      {hint && <div className="small muted">{hint}</div>}
       {error && (
         <div className="warn-box small">
           无法使用摄像头：{error}
