@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "多班级学生作业完成情况统计工具（纯本地离线）",
+  "license": "GPL-3.0-or-later",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
